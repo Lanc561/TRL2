@@ -1,0 +1,144 @@
+#include <iostream>
+#include "TableRouteCipher.h"
+
+// Функция для автоматического тестирования
+void testCipher() {
+    std::cout << "\n=== ТЕСТИРОВАНИЕ ОБРАБОТКИ ИСКЛЮЧЕНИЙ ===" << std::endl;
+    
+    // ТЕСТ 1: Нормальный случай - текст БОЛЬШЕ ключа (должен работать)
+    std::cout << "\n--- ТЕСТ 1: Нормальная работа ---" << std::endl;
+    std::cout << "Проверка: Текст 'HELLO' (5 символов) > Ключ 3" << std::endl;
+    std::cout << "Ожидание: УСПЕШНОЕ шифрование и дешифрование" << std::endl;
+    try {
+        TableRouteCipher cipher1(3);
+        std::string encrypted = cipher1.encrypt("HELLO");
+        std::string decrypted = cipher1.decrypt(encrypted);
+        std::cout << "✓ РЕЗУЛЬТАТ: ТЕСТ ПРОЙДЕН" << std::endl;
+        std::cout << "  Зашифровано: " << encrypted << std::endl;
+        std::cout << "  Расшифровано: " << decrypted << std::endl;
+    } catch (const cipher_error& e) {
+        std::cout << "✗ РЕЗУЛЬТАТ: ТЕСТ ПРОВАЛЕН - " << e.what() << std::endl;
+    }
+    
+    // ТЕСТ 2: Текст РАВЕН ключу (должна быть ошибка)
+    std::cout << "\n--- ТЕСТ 2: Текст равен ключу ---" << std::endl;
+    std::cout << "Проверка: Текст 'WORLD' (5 символов) = Ключ 5" << std::endl;
+    std::cout << "Ожидание: ОШИБКА 'Длина текста должна быть больше ключа'" << std::endl;
+    try {
+        TableRouteCipher cipher2(5);
+        cipher2.encrypt("WORLD");
+        std::cout << "✗ РЕЗУЛЬТАТ: ТЕСТ ПРОВАЛЕН - Ожидалась ошибка" << std::endl;
+    } catch (const cipher_error& e) {
+        std::cout << "✓ РЕЗУЛЬТАТ: ТЕСТ ПРОЙДЕН - " << e.what() << std::endl;
+    }
+    
+    // ТЕСТ 3: Текст МЕНЬШЕ ключа (должна быть ошибка)
+    std::cout << "\n--- ТЕСТ 3: Текст меньше ключа ---" << std::endl;
+    std::cout << "Проверка: Текст 'HI' (2 символа) < Ключ 10" << std::endl;
+    std::cout << "Ожидание: ОШИБКА 'Длина текста должна быть больше ключа'" << std::endl;
+    try {
+        TableRouteCipher cipher3(10);
+        cipher3.encrypt("HI");
+        std::cout << "✗ РЕЗУЛЬТАТ: ТЕСТ ПРОВАЛЕН - Ожидалась ошибка" << std::endl;
+    } catch (const cipher_error& e) {
+        std::cout << "✓ РЕЗУЛЬТАТ: ТЕСТ ПРОЙДЕН - " << e.what() << std::endl;
+    }
+    
+    // ТЕСТ 4: Невалидный ключ (должна быть ошибка)
+    std::cout << "\n--- ТЕСТ 4: Невалидный ключ ---" << std::endl;
+    std::cout << "Проверка: Ключ = 0 (отрицательный или нулевой)" << std::endl;
+    std::cout << "Ожидание: ОШИБКА 'Ключ должен быть положительным'" << std::endl;
+    try {
+        TableRouteCipher cipher4(0);
+        std::cout << "✗ РЕЗУЛЬТАТ: ТЕСТ ПРОВАЛЕН - Ожидалась ошибка" << std::endl;
+    } catch (const cipher_error& e) {
+        std::cout << "✓ РЕЗУЛЬТАТ: ТЕСТ ПРОЙДЕН - " << e.what() << std::endl;
+    }
+    
+    // ТЕСТ 5: Текст без буквенных символов (должна быть ошибка)
+    std::cout << "\n--- ТЕСТ 5: Текст без букв ---" << std::endl;
+    std::cout << "Проверка: Текст '12345' (только цифры, нет букв)" << std::endl;
+    std::cout << "Ожидание: ОШИБКА 'Текст не содержит букв'" << std::endl;
+    try {
+        TableRouteCipher cipher5(3);
+        cipher5.encrypt("12345");
+        std::cout << "✗ РЕЗУЛЬТАТ: ТЕСТ ПРОВАЛЕН - Ожидалась ошибка" << std::endl;
+    } catch (const cipher_error& e) {
+        std::cout << "✓ РЕЗУЛЬТАТ: ТЕСТ ПРОЙДЕН - " << e.what() << std::endl;
+    }
+    
+    // ТЕСТ 6: Пустой текст (должна быть ошибка)
+    std::cout << "\n--- ТЕСТ 6: Пустой текст ---" << std::endl;
+    std::cout << "Проверка: Текст '' (пустая строка)" << std::endl;
+    std::cout << "Ожидание: ОШИБКА 'Текст пуст'" << std::endl;
+    try {
+        TableRouteCipher cipher6(3);
+        cipher6.encrypt("");
+        std::cout << "✗ РЕЗУЛЬТАТ: ТЕСТ ПРОВАЛЕН - Ожидалась ошибка" << std::endl;
+    } catch (const cipher_error& e) {
+        std::cout << "✓ РЕЗУЛЬТАТ: ТЕСТ ПРОЙДЕН - " << e.what() << std::endl;
+    }
+}
+
+int main()
+{
+    // Запускаем автоматические тесты
+    testCipher();
+    
+    std::cout << "\n=== ИНТЕРАКТИВНЫЙ РЕЖИМ ===" << std::endl;
+    std::cout << "Теперь вы можете протестировать шифрование вручную:" << std::endl;
+    
+    try {
+        int key;
+        std::cout << "Введите ключ (число столбцов): ";
+        std::cin >> key;
+
+        TableRouteCipher cipher(key); 
+
+        int op;
+        std::string text;
+        do {
+            std::cout << "\nВыберите операцию:\n";
+            std::cout << "1 — Зашифровать текст\n";
+            std::cout << "2 — Расшифровать текст\n";
+            std::cout << "0 — Выход\n";
+            std::cout << "Ваш выбор: ";
+            std::cin >> op;
+
+            if (op == 1 || op == 2) {
+                std::cout << "Введите текст: ";
+                std::cin.ignore();
+                std::getline(std::cin, text);
+
+                try {
+                    if (op == 1) {
+                        std::string encrypted = cipher.encrypt(text);
+                        std::cout << "🔒 Зашифрованный текст: " << encrypted << "\n";
+                    } else if (op == 2) {
+                        std::string decrypted = cipher.decrypt(text);
+                        std::cout << "🔓 Расшифрованный текст: " << decrypted << "\n";
+                    }
+                } catch (const cipher_error& e) {
+                    std::cout << "❌ Ошибка шифрования: " << e.what() << "\n";
+                    std::cout << "💡 Подсказка: Длина текста должна быть БОЛЬШЕ ключа (" << key << ")" << "\n";
+                } catch (const std::exception& e) {
+                    std::cout << "❌ Неизвестная ошибка: " << e.what() << "\n";
+                }
+            } else if (op != 0) {
+                std::cout << "⚠️ Неверный выбор. Попробуйте снова.\n";
+            }
+
+        } while (op != 0);
+
+        std::cout << "👋 До свидания!\n";
+
+    } catch (const cipher_error& e) {
+        std::cerr << "❌ Ошибка инициализации: " << e.what() << std::endl;
+        return 1;
+    } catch (const std::exception& e) {
+        std::cerr << "❌ Неизвестная ошибка: " << e.what() << std::endl;
+        return 1;
+    }
+
+    return 0;
+}
